@@ -1,0 +1,30 @@
+node_modules/
+dist/
+out/
+.vite/
+*.js.map
+
+# Native build artifacts
+src/native/gchat-notify
+src/native/*.o
+
+# macOS
+.DS_Store
+
+# Electron
+*.dmg
+*.zip
+
+# Private docs
+docs/
+
+# Logs
+logs/
+
+# npm lockfile (project uses pnpm)
+package-lock.json
+
+# IDE
+.idea/
+.vscode/
+*.swp

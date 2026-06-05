@@ -1,0 +1,10 @@
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  esbuild: true
+  fs-xattr: true
+  macos-alias: true
+blockExoticSubdeps: false
+node-linker: hoisted
+nodeLinker: hoisted
+packages: []

@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm:*)",
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(open:*)",
+      "Bash(iconutil:*)",
+      "Bash(plutil:*)",
+      "Bash(sips:*)",
+      "Bash(screencapture:*)",
+      "Bash(killall:*)",
+      "Bash(osascript:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(rm:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(file:*)",
+      "Bash(wc:*)"
+    ],
+    "deny": []
+  }
+}
