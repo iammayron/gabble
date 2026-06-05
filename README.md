@@ -8,7 +8,7 @@
   *A fast, native-feeling desktop client for Google Chat — because you deserve a real app.*
 
   <a href="https://www.buymeacoffee.com/iammayron">
-    <img src="https://img.buymeacoffee.com/button-api/?text=Buy+me+a+pizza&emoji=🍕&slug=iammayron&button_colour=ffffff&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00" alt="Buy me a pizza" />
+    <img src="resources/buy-me-a-pizza.svg" alt="Buy me a pizza" />
   </a>
 </div>
 
@@ -120,6 +120,6 @@ MIT
   <sub>By <a href="https://mayronalves.com">Mayron Alves</a> — software engineer turning curious ideas into shipped, useful software.</sub>
   <br/><br/>
   <a href="https://www.buymeacoffee.com/iammayron">
-    <img src="https://img.buymeacoffee.com/button-api/?text=Buy+me+a+pizza&emoji=🍕&slug=iammayron&button_colour=ffffff&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00" alt="Buy me a pizza" />
+    <img src="resources/buy-me-a-pizza.svg" alt="Buy me a pizza" />
   </a>
 </div>
