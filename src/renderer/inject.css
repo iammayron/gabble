@@ -1,0 +1,41 @@
+/*
+ * CSS overrides for Google Chat in the standalone app.
+ */
+
+/* Hide the "Open in app" / PWA install prompts if they appear */
+[data-tooltip="Install Google Chat"] {
+  display: none !important;
+}
+
+/* Base body */
+body {
+  -webkit-app-region: no-drag;
+}
+
+/* Make the top bar draggable on macOS (frameless window with hidden title bar) */
+header[role="banner"],
+.aAU {
+  -webkit-app-region: drag;
+}
+
+/* Ensure buttons within the draggable header are still clickable */
+header[role="banner"] button,
+header[role="banner"] a,
+header[role="banner"] input,
+header[role="banner"] [role="button"],
+.aAU button,
+.aAU a,
+.aAU input,
+.aAU [role="button"] {
+  -webkit-app-region: no-drag;
+}
+
+/* Bottom padding so content doesn't sit flush against the window edge */
+.nH {
+  padding-bottom: 8px !important;
+}
+
+/* Scrollable chat area — add breathing room at bottom */
+[role="main"] {
+  padding-bottom: 12px !important;
+}
