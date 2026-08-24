@@ -2,7 +2,12 @@ import { app, BrowserWindow, shell } from "electron";
 import path from "path";
 import { store } from "./config.js";
 import { GOOGLE_CHAT_URL, USER_AGENT } from "./constants.js";
-import { isGoogleUrl, isGoogleWidget, shouldRedirectToChat } from "./url-routing.js";
+import {
+  isGoogleUrl,
+  isGoogleWidget,
+  isGoogleEmbedUrl,
+  shouldRedirectToChat,
+} from "./url-routing.js";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -67,9 +72,11 @@ export function createMainWindow(): BrowserWindow {
     }
   });
 
-  // Block iframe navigation to external URLs silently.
+  // Block iframe navigation to non-Google URLs silently.
+  // Embed allowlist is wider than isGoogleUrl: Drive/Docs previews must load in
+  // iframes, but must not navigate the main window away from Chat.
   mainWindow.webContents.on("will-frame-navigate", (event) => {
-    if (!event.isMainFrame && !isGoogleUrl(event.url) && !isGoogleWidget(event.url)) {
+    if (!event.isMainFrame && !isGoogleEmbedUrl(event.url)) {
       event.preventDefault();
     }
   });

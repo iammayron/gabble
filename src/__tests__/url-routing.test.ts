@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   isGoogleUrl,
   isGoogleWidget,
+  isGoogleEmbedUrl,
   shouldRedirectToChat,
   GOOGLE_AUTH_DOMAINS,
   GOOGLE_WIDGET_DOMAINS,
@@ -30,6 +31,12 @@ describe("isGoogleUrl", () => {
     expect(isGoogleUrl("https://github.com")).toBe(false);
     expect(isGoogleUrl("https://meet.google.com/xyz")).toBe(false);
     expect(isGoogleUrl("https://evil.com?q=https://chat.google.com")).toBe(false);
+  });
+
+  it("does not treat Drive as a main-window URL", () => {
+    expect(isGoogleUrl("https://drive.google.com/file/d/abc")).toBe(false);
+    expect(isGoogleUrl("https://drive.google.com/auth_warmup")).toBe(false);
+    expect(isGoogleUrl("https://docs.google.com/file/d/abc/preview")).toBe(false);
   });
 
   it("blocks widget domains", () => {
@@ -72,6 +79,53 @@ describe("isGoogleWidget", () => {
     for (const domain of GOOGLE_WIDGET_DOMAINS) {
       expect(isGoogleWidget(domain)).toBe(true);
     }
+  });
+});
+
+describe("isGoogleEmbedUrl", () => {
+  it("allows Drive preview iframes", () => {
+    expect(isGoogleEmbedUrl("https://drive.google.com/auth_warmup")).toBe(true);
+    expect(isGoogleEmbedUrl("https://drive.google.com/file/d/abc/preview")).toBe(true);
+  });
+
+  it("allows Docs and Workspace studio embeds", () => {
+    expect(isGoogleEmbedUrl("https://docs.google.com/file/d/abc/preview")).toBe(true);
+    expect(isGoogleEmbedUrl("https://studio.workspace.google.com/u/0/sidepanel/workflows")).toBe(
+      true
+    );
+  });
+
+  it("allows usercontent, gstatic, and ggpht", () => {
+    expect(isGoogleEmbedUrl("https://lh3.googleusercontent.com/a-/photo")).toBe(true);
+    expect(isGoogleEmbedUrl("https://ssl.gstatic.com/docs/icon.png")).toBe(true);
+    expect(isGoogleEmbedUrl("https://lh3.ggpht.com/photo")).toBe(true);
+  });
+
+  it("allows widget and auth hosts Chat already embeds", () => {
+    expect(isGoogleEmbedUrl("https://contacts.google.com/widget")).toBe(true);
+    expect(isGoogleEmbedUrl("https://ogs.google.com/u/0/widget")).toBe(true);
+    expect(isGoogleEmbedUrl("https://people-pa.googleapis.com/v2/people")).toBe(true);
+    expect(isGoogleEmbedUrl("https://chat.google.com")).toBe(true);
+    expect(isGoogleEmbedUrl("https://accounts.google.com/RotateCookiesPage")).toBe(true);
+    expect(isGoogleEmbedUrl("https://accounts.youtube.com/signin")).toBe(true);
+  });
+
+  it("rejects http embeds even on Google hosts", () => {
+    expect(isGoogleEmbedUrl("http://drive.google.com/auth_warmup")).toBe(false);
+  });
+
+  it("allows about/blob/data frame URLs", () => {
+    expect(isGoogleEmbedUrl("about:blank")).toBe(true);
+    expect(isGoogleEmbedUrl("about:srcdoc")).toBe(true);
+    expect(isGoogleEmbedUrl("blob:https://chat.google.com/abc-123")).toBe(true);
+    expect(isGoogleEmbedUrl("data:image/png;base64,abc")).toBe(true);
+  });
+
+  it("blocks non-Google sites", () => {
+    expect(isGoogleEmbedUrl("https://github.com")).toBe(false);
+    expect(isGoogleEmbedUrl("https://evil.com?q=https://drive.google.com")).toBe(false);
+    expect(isGoogleEmbedUrl("https://notgoogle.com")).toBe(false);
+    expect(isGoogleEmbedUrl("https://google.com.evil.com")).toBe(false);
   });
 });
 
