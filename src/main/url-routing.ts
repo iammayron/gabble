@@ -22,6 +22,46 @@ export const isGoogleUrl = (url: string): boolean =>
 export const isGoogleWidget = (url: string): boolean =>
   GOOGLE_WIDGET_DOMAINS.some((domain) => url.startsWith(domain));
 
+const meetHost = (hostname: string): boolean =>
+  hostname === "meet.google.com" || hostname.endsWith(".meet.google.com");
+
+export const unwrapGoogleRedirect = (url: string): string => {
+  try {
+    const parsed = new URL(url);
+    const isGoogleRedirect =
+      (parsed.hostname === "www.google.com" || parsed.hostname === "google.com") &&
+      parsed.pathname === "/url";
+    if (!isGoogleRedirect) return url;
+    return parsed.searchParams.get("q") || parsed.searchParams.get("url") || url;
+  } catch {
+    return url;
+  }
+};
+
+// Meet Join in Chat is an in-page iframe (meet.google.com/call, name=pip_frame).
+// The main window must stay on Chat; Meet windows/iframes stay in-app.
+export const isMeetUrl = (url: string): boolean => {
+  try {
+    const { hostname, protocol } = new URL(unwrapGoogleRedirect(url));
+    return protocol === "https:" && meetHost(hostname);
+  } catch {
+    return false;
+  }
+};
+
+// window.open() with no URL, or with a blank placeholder Chat fills in later.
+export const isPlaceholderWindowUrl = (url: string): boolean =>
+  !url || url === "about:blank" || url.startsWith("about:blank");
+
+export const canOpenExternal = (url: string): boolean => {
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 // Hosts Chat embeds in iframes (Drive image previews, widgets, usercontent).
 // Wider than isGoogleUrl so Drive/Docs stay in-frame and do not navigate the main window.
 const GOOGLE_EMBED_HOSTS = [

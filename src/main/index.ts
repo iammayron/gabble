@@ -7,6 +7,7 @@ import { registerIpcHandlers } from "./ipc-handlers.js";
 import { createMainWindow, getMainWindow } from "./window.js";
 import { requestNotificationPermission } from "./notifications.js";
 import { handleSquirrelStartupEvents, setupAutoUpdater } from "./features/auto-update.js";
+import { setupMediaPermissions } from "./features/media-permissions.js";
 
 if (process.platform === "win32") {
   app.setAppUserModelId("com.mayron.gabble");
@@ -19,6 +20,7 @@ if (!enforceSingleInstance()) {
 
 app.whenReady().then(() => {
   registerIpcHandlers();
+  setupMediaPermissions();
   createMainWindow();
   setupAppMenu();
   setupOpenAtLogin();

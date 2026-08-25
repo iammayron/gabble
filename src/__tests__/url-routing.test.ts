@@ -3,6 +3,10 @@ import {
   isGoogleUrl,
   isGoogleWidget,
   isGoogleEmbedUrl,
+  isMeetUrl,
+  isPlaceholderWindowUrl,
+  canOpenExternal,
+  unwrapGoogleRedirect,
   shouldRedirectToChat,
   GOOGLE_AUTH_DOMAINS,
   GOOGLE_WIDGET_DOMAINS,
@@ -126,6 +130,90 @@ describe("isGoogleEmbedUrl", () => {
     expect(isGoogleEmbedUrl("https://evil.com?q=https://drive.google.com")).toBe(false);
     expect(isGoogleEmbedUrl("https://notgoogle.com")).toBe(false);
     expect(isGoogleEmbedUrl("https://google.com.evil.com")).toBe(false);
+  });
+
+  it("allows the Chat Meet mini player iframe", () => {
+    expect(isGoogleEmbedUrl("https://meet.google.com/call?origin=https://chat.google.com")).toBe(
+      true
+    );
+    expect(isGoogleEmbedUrl("https://meet.google.com/_/frame")).toBe(true);
+    expect(isGoogleEmbedUrl("https://meet.google.com/abc-defg-hij")).toBe(true);
+  });
+});
+
+describe("isMeetUrl", () => {
+  it("matches Meet meeting URLs", () => {
+    expect(isMeetUrl("https://meet.google.com/abc-defg-hij")).toBe(true);
+    expect(isMeetUrl("https://meet.google.com/lookup/xyz?authuser=0")).toBe(true);
+    expect(isMeetUrl("https://meet.google.com/new")).toBe(true);
+    expect(isMeetUrl("https://meet.google.com")).toBe(true);
+  });
+
+  it("matches Meet subdomains", () => {
+    expect(isMeetUrl("https://stream.meet.google.com/abc")).toBe(true);
+  });
+
+  it("matches Google URL redirectors that point at Meet", () => {
+    expect(isMeetUrl("https://www.google.com/url?q=https://meet.google.com/abc-defg-hij")).toBe(
+      true
+    );
+    expect(
+      isMeetUrl("https://google.com/url?url=https://meet.google.com/abc-defg-hij")
+    ).toBe(true);
+  });
+
+  it("does not match Chat, Drive, or unrelated sites", () => {
+    expect(isMeetUrl("https://chat.google.com")).toBe(false);
+    expect(isMeetUrl("https://drive.google.com/file/d/abc")).toBe(false);
+    expect(isMeetUrl("https://meet.google.com.evil.com/abc")).toBe(false);
+    expect(isMeetUrl("https://www.google.com/url?q=https://github.com")).toBe(false);
+    expect(isMeetUrl("http://meet.google.com/abc-defg-hij")).toBe(false);
+  });
+});
+
+describe("isPlaceholderWindowUrl", () => {
+  it("matches blank window.open placeholders", () => {
+    expect(isPlaceholderWindowUrl("")).toBe(true);
+    expect(isPlaceholderWindowUrl("about:blank")).toBe(true);
+    expect(isPlaceholderWindowUrl("about:blank#blocked")).toBe(true);
+    expect(isPlaceholderWindowUrl("about:blank?foo=1")).toBe(true);
+  });
+
+  it("does not match real destinations", () => {
+    expect(isPlaceholderWindowUrl("https://meet.google.com/abc")).toBe(false);
+    expect(isPlaceholderWindowUrl("https://chat.google.com")).toBe(false);
+    expect(isPlaceholderWindowUrl("about:srcdoc")).toBe(false);
+  });
+});
+
+describe("unwrapGoogleRedirect", () => {
+  it("unwraps google.com/url destinations", () => {
+    expect(
+      unwrapGoogleRedirect("https://www.google.com/url?q=https://meet.google.com/abc-defg-hij")
+    ).toBe("https://meet.google.com/abc-defg-hij");
+  });
+
+  it("leaves non-redirect URLs unchanged", () => {
+    expect(unwrapGoogleRedirect("https://meet.google.com/abc-defg-hij")).toBe(
+      "https://meet.google.com/abc-defg-hij"
+    );
+    expect(unwrapGoogleRedirect("https://chat.google.com/room/abc")).toBe(
+      "https://chat.google.com/room/abc"
+    );
+  });
+});
+
+describe("canOpenExternal", () => {
+  it("allows http(s) URLs", () => {
+    expect(canOpenExternal("https://meet.google.com/abc")).toBe(true);
+    expect(canOpenExternal("http://example.com")).toBe(true);
+  });
+
+  it("rejects blank, javascript, and data URLs", () => {
+    expect(canOpenExternal("about:blank")).toBe(false);
+    expect(canOpenExternal("javascript:alert(1)")).toBe(false);
+    expect(canOpenExternal("data:text/html,hi")).toBe(false);
+    expect(canOpenExternal("not a url")).toBe(false);
   });
 });
 

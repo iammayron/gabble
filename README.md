@@ -27,7 +27,7 @@ The name? *Gabble* — to talk rapidly. Sounds a bit like Google, means exactly 
 - **Native notifications** — intercepts Google Chat notifications and routes them through the OS. On macOS, uses time-sensitive alerts that can bypass Focus and Do Not Disturb.
 - **Dock badge** — unread count shown on the app icon at all times
 - **Keyboard shortcuts** — navigate conversations, search, go home, new DMs — all from the keyboard
-- **External links open in your browser** — Google Meet invites, links shared in chat, everything non-Chat opens where it belongs
+- **Meet calls in Chat** — Join opens a mini player overlay in the window, like Chrome. Other non-Chat links open in your browser
 - **Window state persistence** — remembers position, size, and maximized state between sessions
 - **Single instance** — launching again focuses the existing window instead of opening a second one
 - **Open at login** — optional auto-start with your system

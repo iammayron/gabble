@@ -33,6 +33,12 @@ const config: ForgeConfig = {
       for (const outputPath of packageResult.outputPaths) {
         const plistPath = path.join(outputPath, "Gabble.app", "Contents", "Info.plist");
         execSync(`plutil -replace CFBundleDisplayName -string Gabble "${plistPath}"`);
+        execSync(
+          `plutil -replace NSCameraUsageDescription -string "Gabble uses the camera for Google Meet calls in Chat." "${plistPath}"`
+        );
+        execSync(
+          `plutil -replace NSMicrophoneUsageDescription -string "Gabble uses the microphone for Google Meet calls in Chat." "${plistPath}"`
+        );
       }
     },
   },
