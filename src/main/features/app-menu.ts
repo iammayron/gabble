@@ -116,11 +116,11 @@ export function setupAppMenu(): void {
         { type: "separator" },
         {
           label: "View on GitHub",
-          click: () => shell.openExternal("https://github.com/notuselessdev/gabble"),
+          click: () => shell.openExternal("https://github.com/iammayron/gabble"),
         },
         {
           label: "Report a Bug",
-          click: () => shell.openExternal("https://github.com/notuselessdev/gabble/issues"),
+          click: () => shell.openExternal("https://github.com/iammayron/gabble/issues"),
         },
         { type: "separator" },
         {

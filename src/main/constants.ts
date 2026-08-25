@@ -5,7 +5,7 @@ export const USER_AGENT =
 
 export const APP_NAME = "Gabble";
 
-export const GITHUB_REPO = "notuselessdev/gabble";
+export const GITHUB_REPO = "iammayron/gabble";
 export const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_REPO}/releases`;
 export const GITHUB_API_LATEST = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 export const SQUIRREL_FEED_URL = `https://github.com/${GITHUB_REPO}/releases/latest/download`;

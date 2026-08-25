@@ -39,7 +39,18 @@ The name? *Gabble* — to talk rapidly. Sounds a bit like Google, means exactly 
 
 ### macOS
 
-1. Download `Gabble-x.x.x-arm64.dmg` from the [releases page](https://github.com/notuselessdev/gabble/releases)
+**Homebrew (recommended)**
+
+```bash
+brew install --cask iammayron/tap/gabble
+xattr -dr com.apple.quarantine /Applications/Gabble.app
+```
+
+Gabble isn't signed with a paid Apple Developer ID, so macOS quarantines it. The `xattr` step clears that so the app launches. Update later with `brew upgrade`.
+
+**Manual**
+
+1. Download `Gabble-x.x.x-arm64.dmg` from the [releases page](https://github.com/iammayron/gabble/releases)
 2. Open the DMG and drag **Gabble** into **Applications**
 3. **First launch — Gatekeeper will block it** (app is not signed by Apple)
 
@@ -59,7 +70,7 @@ The name? *Gabble* — to talk rapidly. Sounds a bit like Google, means exactly 
 
 ### Windows
 
-1. Download `GabbleSetup.exe` from the [releases page](https://github.com/notuselessdev/gabble/releases)
+1. Download `GabbleSetup.exe` from the [releases page](https://github.com/iammayron/gabble/releases)
 2. Run the installer
 3. **Windows Defender SmartScreen may warn** — app is unsigned
    - Click **More info**
@@ -95,7 +106,7 @@ The name? *Gabble* — to talk rapidly. Sounds a bit like Google, means exactly 
 ### Steps
 
 ```bash
-git clone https://github.com/notuselessdev/gabble.git
+git clone https://github.com/iammayron/gabble.git
 cd gabble
 pnpm install
 pnpm start        # development mode

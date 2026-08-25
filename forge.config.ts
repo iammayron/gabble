@@ -53,7 +53,7 @@ const config: ForgeConfig = {
       config: {
         name: "Gabble",
         setupIcon: "./resources/icons/icon.ico",
-        iconUrl: "https://raw.githubusercontent.com/notuselessdev/gabble/main/resources/icons/icon.ico",
+        iconUrl: "https://raw.githubusercontent.com/iammayron/gabble/main/resources/icons/icon.ico",
       },
     },
   ],
@@ -61,7 +61,7 @@ const config: ForgeConfig = {
     {
       name: "@electron-forge/publisher-github",
       config: {
-        repository: { owner: "notuselessdev", name: "gabble" },
+        repository: { owner: "iammayron", name: "gabble" },
         draft: true,
         prerelease: false,
       },

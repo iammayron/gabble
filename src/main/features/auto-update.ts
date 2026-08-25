@@ -100,7 +100,7 @@ async function checkForUpdatesMacUnsigned(silent: boolean): Promise<void> {
 // ── macOS: signed build — Squirrel.Mac via update.electronjs.org ───────────
 
 function checkForUpdatesMacSigned(): void {
-  const feedUrl = `https://update.electronjs.org/notuselessdev/gabble/darwin/${app.getVersion()}`;
+  const feedUrl = `https://update.electronjs.org/iammayron/gabble/darwin/${app.getVersion()}`;
   autoUpdater.setFeedURL({ url: feedUrl });
 
   autoUpdater.once("update-downloaded", (_event, _notes, _name, _date, url) => {
