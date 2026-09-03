@@ -1,7 +1,7 @@
 {
   "name": "gabble",
   "productName": "Gabble",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Standalone desktop app for Google Chat",
   "main": ".vite/build/index.js",
   "scripts": {

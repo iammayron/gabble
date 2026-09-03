@@ -88,6 +88,8 @@ Gabble isn't signed with a paid Apple Developer ID, so macOS quarantines it. The
 | `Cmd/Ctrl+Shift+G` | Show Gabble |
 | `Cmd/Ctrl+[` | Back |
 | `Cmd/Ctrl+]` | Forward |
+| `Cmd/Ctrl+R` | Reload |
+| `Cmd/Ctrl+Shift+R` | Force Reload (ignore cache) |
 | `Cmd/Ctrl+F` | Search |
 | `Cmd/Ctrl+Shift+H` | Home |
 | `Cmd/Ctrl+Shift+N` | New Direct Message |

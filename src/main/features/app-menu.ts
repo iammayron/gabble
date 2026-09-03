@@ -66,6 +66,17 @@ export function setupAppMenu(): void {
         },
         { type: "separator" },
         {
+          label: "Reload",
+          accelerator: "CmdOrCtrl+R",
+          click: () => getMainWindow()?.webContents.reload(),
+        },
+        {
+          label: "Force Reload",
+          accelerator: "CmdOrCtrl+Shift+R",
+          click: () => getMainWindow()?.webContents.reloadIgnoringCache(),
+        },
+        { type: "separator" },
+        {
           label: "New Direct Message",
           accelerator: "CmdOrCtrl+Shift+N",
           click: () => sendKey("d"),
