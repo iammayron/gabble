@@ -1,6 +1,7 @@
 import { net } from "electron";
 import { getMainWindow } from "../window.js";
 import { GOOGLE_CHAT_URL } from "../constants.js";
+import { shouldRecoverToChat } from "../url-routing.js";
 
 let checkInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -12,8 +13,7 @@ export function startOnlineCheck(): void {
     if (online) {
       const win = getMainWindow();
       if (win && !win.isDestroyed()) {
-        const url = win.webContents.getURL();
-        if (!url.startsWith("https://chat.google.com")) {
+        if (shouldRecoverToChat(win.webContents.getURL())) {
           win.loadURL(GOOGLE_CHAT_URL);
         }
       }

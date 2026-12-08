@@ -9,6 +9,7 @@ import {
   unwrapGoogleRedirect,
   shouldRedirectToChat,
   isGoogleSignInPage,
+  shouldRecoverToChat,
   GOOGLE_AUTH_DOMAINS,
   GOOGLE_WIDGET_DOMAINS,
 } from "../main/url-routing.js";
@@ -256,5 +257,23 @@ describe("isGoogleSignInPage", () => {
     expect(isGoogleSignInPage("https://accounts.google.com.evil.com/")).toBe(false);
     expect(isGoogleSignInPage("http://accounts.google.com/")).toBe(false);
     expect(isGoogleSignInPage("not a url")).toBe(false);
+  });
+});
+
+describe("shouldRecoverToChat", () => {
+  it("leaves Chat alone", () => {
+    expect(shouldRecoverToChat("https://chat.google.com/room/abc")).toBe(false);
+  });
+
+  it("leaves Google sign-in pages alone", () => {
+    expect(shouldRecoverToChat("https://accounts.google.com/v3/signin/challenge/selection")).toBe(false);
+    expect(shouldRecoverToChat("https://accounts.google.com/v3/signin/challenge/pk")).toBe(false);
+    expect(shouldRecoverToChat("https://www.google.com/a/example.com/acs")).toBe(false);
+  });
+
+  it("recovers from error and blank pages", () => {
+    expect(shouldRecoverToChat("chrome-error://chromewebdata/")).toBe(true);
+    expect(shouldRecoverToChat("about:blank")).toBe(true);
+    expect(shouldRecoverToChat("")).toBe(true);
   });
 });

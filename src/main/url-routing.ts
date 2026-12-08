@@ -104,3 +104,7 @@ export const isGoogleSignInPage = (url: string): boolean => {
     return false;
   }
 };
+
+// Online check: reload Chat only when the window is stranded off Google (error
+// page, blank). Never while on Chat or a sign-in page, or it interrupts sign-in.
+export const shouldRecoverToChat = (url: string): boolean => !isGoogleUrl(url);
