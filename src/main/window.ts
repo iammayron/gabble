@@ -38,7 +38,7 @@ export function createMainWindow(): BrowserWindow {
     show: false,
     titleBarStyle: "default",
     webPreferences: {
-      preload: path.join(__dirname, "../preload/index.js"),
+      preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,

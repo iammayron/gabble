@@ -8,6 +8,7 @@ import {
   canOpenExternal,
   unwrapGoogleRedirect,
   shouldRedirectToChat,
+  isGoogleSignInPage,
   GOOGLE_AUTH_DOMAINS,
   GOOGLE_WIDGET_DOMAINS,
 } from "../main/url-routing.js";
@@ -236,5 +237,24 @@ describe("shouldRedirectToChat", () => {
 
   it("does not redirect for accounts sub-pages", () => {
     expect(shouldRedirectToChat("https://accounts.google.com/ServiceLogin")).toBe(false);
+  });
+});
+
+describe("isGoogleSignInPage", () => {
+  it("matches Google sign-in and challenge pages", () => {
+    expect(isGoogleSignInPage("https://accounts.google.com/v3/signin/identifier")).toBe(true);
+    expect(isGoogleSignInPage("https://accounts.google.com/v3/signin/challenge/pk")).toBe(true);
+    expect(isGoogleSignInPage("https://accounts.google.com/")).toBe(true);
+  });
+
+  it("ignores Chat and other Google hosts", () => {
+    expect(isGoogleSignInPage("https://chat.google.com")).toBe(false);
+    expect(isGoogleSignInPage("https://myaccount.google.com/security")).toBe(false);
+  });
+
+  it("ignores look-alike hosts and non-https", () => {
+    expect(isGoogleSignInPage("https://accounts.google.com.evil.com/")).toBe(false);
+    expect(isGoogleSignInPage("http://accounts.google.com/")).toBe(false);
+    expect(isGoogleSignInPage("not a url")).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 import { IPC_CHANNELS } from "../main/constants.js";
+import { showPasskeyWarning } from "./passkey-warning.js";
 
 // Override the web Notification API so Google Chat's notifications
 // are routed through the main process → native macOS notifications.
@@ -81,8 +82,10 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     injectCSS();
     observeUnreadCount();
+    showPasskeyWarning();
   });
 } else {
   injectCSS();
   observeUnreadCount();
+  showPasskeyWarning();
 }

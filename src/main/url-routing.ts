@@ -94,3 +94,13 @@ export const shouldRedirectToChat = (url: string): boolean =>
   url.startsWith("https://accounts.google.com/signin/oauth") ||
   url.startsWith("https://myaccount.google.com") ||
   url === "https://accounts.google.com/";
+
+// Google sign-in pages, where Gabble warns that passkeys can't work in-app.
+export const isGoogleSignInPage = (url: string): boolean => {
+  try {
+    const { hostname, protocol } = new URL(url);
+    return protocol === "https:" && hostname === "accounts.google.com";
+  } catch {
+    return false;
+  }
+};
