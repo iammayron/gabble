@@ -1,71 +1,58 @@
 import { contextBridge, ipcRenderer } from "electron";
 import { IPC_CHANNELS } from "../main/constants.js";
+import { installMainWorldOverrides, type GabbleBridge } from "./main-world.js";
 import { showPasskeyWarning } from "./passkey-warning.js";
+import { HOME_SHORTCUT_SELECTOR, parseHomeUnreadCount } from "./unread-count.js";
 
-// Override the web Notification API so Google Chat's notifications
-// are routed through the main process → native macOS notifications.
+const BRIDGE_KEY = "gchat";
 
-class InterceptedNotification {
-  static permission = "granted" as NotificationPermission;
-  title: string;
-  body: string;
-  tag: string;
+// Click callbacks for notifications still on screen, keyed by the id the main
+// process echoes back on click. Capped so dismissed ones don't pile up.
+const MAX_PENDING_CLICKS = 50;
+const pendingClicks = new Map<number, () => void>();
+let nextNotificationId = 0;
 
-  constructor(title: string, options?: NotificationOptions) {
-    this.title = title;
-    this.body = options?.body ?? "";
-    this.tag = options?.tag ?? "";
+ipcRenderer.on(IPC_CHANNELS.NOTIFICATION_CLICK, (_event, id: number) => {
+  const onClick = pendingClicks.get(id);
+  pendingClicks.delete(id);
+  onClick?.();
+});
 
-    ipcRenderer.send(IPC_CHANNELS.NOTIFICATION_SHOW, {
-      title,
-      body: options?.body,
-      tag: options?.tag,
-    });
-  }
+const bridge: GabbleBridge & { platform: NodeJS.Platform } = {
+  platform: process.platform,
+  notify(payload, onClick) {
+    const id = ++nextNotificationId;
+    pendingClicks.set(id, onClick);
+    if (pendingClicks.size > MAX_PENDING_CLICKS) {
+      pendingClicks.delete(pendingClicks.keys().next().value!);
+    }
+    ipcRenderer.send(IPC_CHANNELS.NOTIFICATION_SHOW, { ...payload, id });
+  },
+  setBadge(count) {
+    ipcRenderer.send(IPC_CHANNELS.BADGE_UPDATE, count);
+  },
+};
 
-  static requestPermission(): Promise<NotificationPermission> {
-    return Promise.resolve("granted");
-  }
+contextBridge.exposeInMainWorld(BRIDGE_KEY, bridge);
+contextBridge.executeInMainWorld({ func: installMainWorldOverrides, args: [BRIDGE_KEY] });
 
-  close(): void {}
-  addEventListener(): void {}
-  removeEventListener(): void {}
-  dispatchEvent(): boolean {
-    return true;
-  }
-}
-
-(window as any).Notification = InterceptedNotification;
-
-// Google Chat updates the document title with "(N)" when there are unreads.
+// Dock badge: Chat's own unread total, read off the sidebar Home shortcut.
+// Starts at 0 so the sign-in page (no sidebar) never sends a clear.
 function observeUnreadCount(): void {
   let lastCount = 0;
 
-  const checkTitle = () => {
-    const match = document.title.match(/\((\d+)\)/);
-    const count = match ? parseInt(match[1], 10) : 0;
+  const check = () => {
+    const label = document.querySelector(HOME_SHORTCUT_SELECTOR)?.getAttribute("aria-label");
+    const count = parseHomeUnreadCount(label);
     if (count !== lastCount) {
       lastCount = count;
       ipcRenderer.send(IPC_CHANNELS.BADGE_UPDATE, count);
     }
   };
 
-  const titleEl = document.querySelector("title");
-  if (titleEl) {
-    new MutationObserver(checkTitle).observe(titleEl, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
-  }
-
-  setInterval(checkTitle, 2000);
-  checkTitle();
+  setInterval(check, 2000);
+  check();
 }
-
-contextBridge.exposeInMainWorld("gchat", {
-  platform: process.platform,
-});
 
 function injectCSS(): void {
   const css = `
