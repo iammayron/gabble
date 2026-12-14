@@ -39,6 +39,11 @@ const config: ForgeConfig = {
         execSync(
           `plutil -replace NSMicrophoneUsageDescription -string "Gabble uses the microphone for Google Meet calls in Chat." "${plistPath}"`
         );
+        // Editing Info.plist breaks Electron's signature. Unsigned builds get an ad hoc
+        // re-sign, or macOS refuses to run the GPU helper and Chat renders on the CPU.
+        if (!canSign) {
+          execSync(`codesign --force --deep --sign - "${path.join(outputPath, "Gabble.app")}"`);
+        }
       }
     },
   },
