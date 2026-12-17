@@ -11,7 +11,10 @@ describe("parseHomeUnreadCount", () => {
   it("is zero when the label has no count", () => {
     expect(parseHomeUnreadCount("Home shortcut")).toBe(0);
     expect(parseHomeUnreadCount("")).toBe(0);
-    expect(parseHomeUnreadCount(null)).toBe(0);
-    expect(parseHomeUnreadCount(undefined)).toBe(0);
+  });
+
+  it("is unknown when there is no Home shortcut", () => {
+    expect(parseHomeUnreadCount(null)).toBeNull();
+    expect(parseHomeUnreadCount(undefined)).toBeNull();
   });
 });

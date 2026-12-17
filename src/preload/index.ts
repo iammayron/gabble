@@ -18,6 +18,16 @@ ipcRenderer.on(IPC_CHANNELS.NOTIFICATION_CLICK, (_event, id: number) => {
   onClick?.();
 });
 
+// Last badge value sent from this page. Null until the first send: the Dock keeps
+// its badge across page loads, so a fresh page cannot assume it starts cleared.
+let lastBadge: number | null = null;
+
+function sendBadge(count: number): void {
+  if (count === lastBadge) return;
+  lastBadge = count;
+  ipcRenderer.send(IPC_CHANNELS.BADGE_UPDATE, count);
+}
+
 const bridge: GabbleBridge & { platform: NodeJS.Platform } = {
   platform: process.platform,
   notify(payload, onClick) {
@@ -28,26 +38,19 @@ const bridge: GabbleBridge & { platform: NodeJS.Platform } = {
     }
     ipcRenderer.send(IPC_CHANNELS.NOTIFICATION_SHOW, { ...payload, id });
   },
-  setBadge(count) {
-    ipcRenderer.send(IPC_CHANNELS.BADGE_UPDATE, count);
-  },
+  setBadge: sendBadge,
 };
 
 contextBridge.exposeInMainWorld(BRIDGE_KEY, bridge);
 contextBridge.executeInMainWorld({ func: installMainWorldOverrides, args: [BRIDGE_KEY] });
 
 // Dock badge: Chat's own unread total, read off the sidebar Home shortcut.
-// Starts at 0 so the sign-in page (no sidebar) never sends a clear.
+// Pages without the shortcut (sign-in, still loading) leave the badge alone.
 function observeUnreadCount(): void {
-  let lastCount = 0;
-
   const check = () => {
     const label = document.querySelector(HOME_SHORTCUT_SELECTOR)?.getAttribute("aria-label");
     const count = parseHomeUnreadCount(label);
-    if (count !== lastCount) {
-      lastCount = count;
-      ipcRenderer.send(IPC_CHANNELS.BADGE_UPDATE, count);
-    }
+    if (count !== null) sendBadge(count);
   };
 
   setInterval(check, 2000);
